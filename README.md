@@ -41,7 +41,7 @@ irm https://raw.githubusercontent.com/dongfg/git-sync/refs/heads/master/scripts/
 
 or [download binary](https://github.com/dongfg/git-sync/releases)
 
-## 使用
+## Usage
 ```shell
 # 可选, 正常情况下 git 会自动支持 git sync 命令
 # git config --global alias.sync "!git-sync"
@@ -54,4 +54,12 @@ git sync save
 
 # 切换远程地址的顺序，把第一个移动到最后末尾
 git sync switch
+
+# 查看打包版本（也可用 -v 或 --version）
+git sync version
+
+# 查看用法（也可用 git sync help 或 git-sync --help）
+git sync -h
 ```
+
+版本和帮助命令可以在 Git 仓库外运行。发布包显示 GoReleaser 注入的版本号，未注入版本号的构建显示 `dev`。
