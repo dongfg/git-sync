@@ -98,42 +98,60 @@ func removeDuplicate[T comparable](sliceList []T) []T {
 	return list
 }
 
+const usage = `Usage: git sync [command]
+
+  git sync                     Apply .gitconfig to origin
+  git sync save                Save remote URLs to .gitconfig
+  git sync switch              Move the first URL to the end and apply
+  git sync version             Print the build version (-v, --version)
+  git sync help                Show this help (-h)`
+
 func main() {
+	args := os.Args[1:]
+	if len(args) > 1 {
+		fmt.Fprintln(os.Stderr, usage)
+		os.Exit(2)
+	}
+
+	var command string
+	if len(args) == 1 {
+		command = args[0]
+		switch command {
+		case "version", "-v", "--version":
+			fmt.Println(version)
+			return
+		case "help", "-h", "--help":
+			fmt.Println(usage)
+			return
+		case "save", "switch":
+			// Both commands require a repository.
+		default:
+			fmt.Fprintf(os.Stderr, "Unknown command %q\n%s\n", command, usage)
+			os.Exit(2)
+		}
+	}
+
 	repo, err := git.PlainOpen(".")
 	if err != nil {
 		fmt.Println("git repo not found")
 		return
 	}
 
-	// 检查命令行参数
-	args := os.Args[1:]
-	if len(args) == 0 {
-		// apply config
-		cr := parseConfigRemote()
-		if cr == nil {
-			return
+	if command == "" {
+		if cr := parseConfigRemote(); cr != nil {
+			apply(repo, cr)
 		}
-		apply(repo, cr)
-	} else if args[0] == "-v" || args[0] == "--version" {
-		// 打印版本信息
-		fmt.Println(version)
 		return
-	} else if args[0] == "save" {
-		// save config
-		rr := readRepoRemote(repo)
-		if rr == nil {
-			return
-		}
-		save(rr)
-	} else if args[0] == "switch" {
-		// switch config
-		rr := readRepoRemote(repo)
-		if rr == nil {
-			return
-		}
-		switchCmd(rr)
-		apply(repo, rr)
-	} else {
-		fmt.Println("invalid args")
 	}
+
+	rr := readRepoRemote(repo)
+	if rr == nil {
+		return
+	}
+	if command == "save" {
+		save(rr)
+		return
+	}
+	switchCmd(rr)
+	apply(repo, rr)
 }
